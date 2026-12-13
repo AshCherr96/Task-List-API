@@ -59,7 +59,13 @@ Run the automated tests with:
 npm test
 ```
 
-Render Link: https://ashbcherr-node-homework.onrender.com/
+## Live Deployments
+
+- Backend (Render): https://ashbcherr-node-homework.onrender.com/
+- Frontend (Render): https://ashley-cherry-todo-list.onrender.com
+
+To let the deployed frontend call this API from the browser, set `FRONTEND_ORIGIN=https://ashley-cherry-todo-list.onrender.com` in the backend environment.
+
 ---
 
 ## License
