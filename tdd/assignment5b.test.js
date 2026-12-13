@@ -22,7 +22,7 @@ describe("test that database and tables exist", () => {
     let databaseExists = true;
     try {
       await pool.query("SELECT 1;");
-    } catch (err) {
+    } catch {
       console.log("Error: the test database hasn't been created.");
       databaseExists = false;
     }
@@ -270,7 +270,9 @@ let patchTaskSchema = null;
 try {
   userSchema = require("../validation/userSchema").userSchema;
   ({ taskSchema, patchTaskSchema } = require("../validation/taskSchema"));
-} catch {}
+} catch {
+  // ignore error if schemas not found
+}
 
 it("finds the user and task schemas", () => {
   expect(userSchema).toBeDefined();

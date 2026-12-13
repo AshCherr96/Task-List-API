@@ -1,7 +1,8 @@
 const prisma = require("../../db/prisma");
 const { taskSchema, patchTaskSchema } = require("../validation/taskSchema");
 
-const whereClause = (query) => {
+// eslint-disable-next-line no-unused-vars
+const buildWhereClause = (query) => {
   const filters = [];
   if (query.find) {
     filters.push({ title: { contains: query.find, mode: "insensitive" } });
@@ -143,7 +144,7 @@ exports.show = async (req, res) => {
   res.status(200).json(task);
 };
 
-exports.create = async (req, res) => {
+exports.create = async (req, res, next) => {
   // Use global user_id (set during login/registration)
   const { error, value } = taskSchema.validate(req.body);
 
@@ -200,7 +201,7 @@ exports.update = async (req, res, next) => {
   res.status(200).json(task);
 };
 
-exports.deleteTask = async (req, res, next) => {
+exports.deleteTask = async (req, res) => {
   // const id = parseInt(req.params?.id);
   // if (!id) {
   //   return res.status(400).json({ message: "Invalid task id." });

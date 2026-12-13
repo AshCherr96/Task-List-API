@@ -57,7 +57,7 @@ app.use((req, res) => {
 });
 
 // 8. Advanced Error Handler
-app.use((err, req, res, next) => {
+app.use((err, req, res) => {
   const statusCode = err.statusCode || 500;
   const errName = err.name || "Error";
 

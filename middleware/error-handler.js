@@ -1,4 +1,4 @@
-const errorHandler = (err, req, res, next) => {
+const errorHandler = (err, req, res) => {
   if (err.name === "PrismaClientInitializationError") {
     console.log("Couldn't connect to the database. Is it running?");
   }
