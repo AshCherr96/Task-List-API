@@ -1,4 +1,5 @@
-const errorHandler = (err, req, res) => {
+// eslint-disable-next-line no-unused-vars
+const errorHandler = (err, req, res, next) => {
   if (err.name === "PrismaClientInitializationError") {
     console.log("Couldn't connect to the database. Is it running?");
   }

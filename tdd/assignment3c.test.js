@@ -133,9 +133,13 @@ describe("Assignment 3c: Advanced Dog Middleware", () => {
 		});
 
 		test("Server errors (500) are logged with console.error() and message starting with 'ERROR: Error'", async () => {
-			await request(app).get("/error");
+			const response = await request(app).get("/error");
 
 			expect(errorSpy).toHaveBeenCalledWith(expect.stringMatching(/ERROR: Error/));
+			expect(response.status).toBe(500);
+			expect(response.headers["content-type"]).toMatch(/application\/json/);
+			expect(response.body.error).toBe("Internal Server Error");
+			expect(response.body.requestId).toBe(response.headers["x-request-id"]);
 		});
 	});
 });
