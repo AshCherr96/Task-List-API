@@ -50,7 +50,7 @@ describe("Assignment 2a: Core Events, HTTP, and Express", () => {
       try {
         await requestRawServer({ path: "/time" });
         return;
-      } catch (error) {
+      } catch {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }

@@ -57,6 +57,7 @@ app.use((req, res) => {
 });
 
 // 8. Advanced Error Handler
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   const statusCode = err.statusCode || 500;
   const errName = err.name || "Error";

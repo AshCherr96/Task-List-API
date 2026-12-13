@@ -49,7 +49,7 @@ describe("Assignment 2b: Advanced HTTP and Express Edge Cases", () => {
       try {
         await requestRawServer({ path: "/time" });
         return;
-      } catch (error) {
+      } catch {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }

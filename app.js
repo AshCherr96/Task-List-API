@@ -21,6 +21,7 @@ const allowedOrigins = new Set(
   [
     "http://localhost:3001",
     "http://127.0.0.1:3001",
+    "https://ashley-cherry-todo-list.onrender.com",
     process.env.FRONTEND_ORIGIN,
   ].filter(Boolean),
 );

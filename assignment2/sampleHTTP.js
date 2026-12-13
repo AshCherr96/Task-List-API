@@ -52,7 +52,7 @@ const server = http.createServer((req, res) => {
             weReceived: parsedBody,
           })
         );
-      } catch (error) {
+      } catch {
         // Return 400 if JSON parsing fails
         res.writeHead(400, { "Content-Type": "application/json" });
         res.end(
