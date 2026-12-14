@@ -79,6 +79,8 @@ describe("testing logon, register, and logoff", () => {
 
   it("36. That string contains HttpOnly;.", () => {
     expect(jwtCookie).toContain("HttpOnly");
+    expect(jwtCookie).toContain("SameSite=Strict");
+    expect(jwtCookie).not.toContain("Secure");
   });
 
   it("37. The returned data from the register has the expected name.", () => {
@@ -227,6 +229,10 @@ describe("reCAPTCHA verification", () => {
 
     expect(next).not.toHaveBeenCalled();
     expect(res.statusCode).toBe(201);
+    const jwtCookie = res.get("Set-Cookie").find((value) => value.startsWith("jwt="));
+    expect(jwtCookie).toContain("HttpOnly");
+    expect(jwtCookie).toContain("Secure");
+    expect(jwtCookie).toContain("SameSite=None");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const [url, options] = fetchSpy.mock.calls[0];
     expect(url).toBe("https://www.google.com/recaptcha/api/siteverify");
@@ -235,6 +241,33 @@ describe("reCAPTCHA verification", () => {
     const params = new URLSearchParams(options.body);
     expect(params.get("secret")).toBe("test-secret");
     expect(params.get("response")).toBe("test-token");
+  });
+
+  it("clears the production cookie with matching cross-site attributes", () => {
+    const req = httpMocks.createRequest({ method: "POST" });
+    const res = MockResponseWithCookies();
+
+    logoff(req, res);
+
+    const jwtCookie = res.get("Set-Cookie").find((value) => value.startsWith("jwt="));
+    expect(jwtCookie).toContain("HttpOnly");
+    expect(jwtCookie).toContain("Secure");
+    expect(jwtCookie).toContain("SameSite=None");
+    expect(jwtCookie).toContain("Jan 1970");
+  });
+
+  it("keeps non-production cookies strict", () => {
+    process.env.NODE_ENV = "test";
+    const req = httpMocks.createRequest({ method: "POST" });
+    const res = MockResponseWithCookies();
+
+    logoff(req, res);
+
+    const jwtCookie = res.get("Set-Cookie").find((value) => value.startsWith("jwt="));
+    expect(jwtCookie).toContain("HttpOnly");
+    expect(jwtCookie).not.toContain("Secure");
+    expect(jwtCookie).toContain("SameSite=Strict");
+    expect(jwtCookie).toContain("Jan 1970");
   });
 
   it("rejects a token Google does not verify", async () => {

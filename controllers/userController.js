@@ -18,10 +18,11 @@ const JWT_LIFETIME_MS = 60 * 60 * 1000;
 
 const cookieFlags = (req) => {
   void req;
+  const isProduction = process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "Strict",
+    secure: isProduction,
+    sameSite: isProduction ? "None" : "Strict",
   };
 };
 
