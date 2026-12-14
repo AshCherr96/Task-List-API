@@ -41,7 +41,7 @@ Node.js, Express, Prisma, PostgreSQL, JSON Web Tokens, Joi, Jest, and Supertest.
 
 ## Running the Project
 
-Install dependencies and configure the required environment variables, including `DATABASE_URL` and `JWT_SECRET`. Then run:
+Install dependencies and configure the required environment variables, including `DATABASE_URL`, `JWT_SECRET`, and `RECAPTCHA_SECRET`. The reCAPTCHA secret must be paired with the frontend's reCAPTCHA v2 site key. Then run:
 
 ```bash
 npm start
@@ -65,6 +65,7 @@ npm test
 - Frontend (Render): https://ashley-cherry-todo-list.onrender.com
 
 To let the deployed frontend call this API from the browser, set `FRONTEND_ORIGIN=https://ashley-cherry-todo-list.onrender.com` in the backend environment.
+Also set `RECAPTCHA_SECRET` in the backend deployment to the secret paired with the frontend site's reCAPTCHA v2 key, and ensure the key allows the frontend hostname. Do not commit the real secret.
 
 ---
 
