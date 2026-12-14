@@ -66,6 +66,7 @@ npm test
 
 To let the deployed frontend call this API from the browser, set `FRONTEND_ORIGIN=https://ashley-cherry-todo-list.onrender.com` in the backend environment.
 Also set `RECAPTCHA_SECRET` in the backend deployment to the secret paired with the frontend site's reCAPTCHA v2 key, and ensure the key allows the frontend hostname. Do not commit the real secret.
+In production, the authentication cookie uses `SameSite=None; Secure` for the separate frontend and backend sites. Browsers that block third-party cookies may still require hosting both services under the same custom domain.
 
 ---
 
