@@ -162,6 +162,93 @@ describe("testing logon, register, and logoff", () => {
   });
 });
 
+describe("reCAPTCHA verification", () => {
+  let originalNodeEnv;
+  let originalRecaptchaSecret;
+
+  beforeEach(() => {
+    originalNodeEnv = process.env.NODE_ENV;
+    originalRecaptchaSecret = process.env.RECAPTCHA_SECRET;
+    process.env.NODE_ENV = "production";
+  });
+
+  afterEach(() => {
+    if (originalNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+    if (originalRecaptchaSecret === undefined) {
+      delete process.env.RECAPTCHA_SECRET;
+    } else {
+      process.env.RECAPTCHA_SECRET = originalRecaptchaSecret;
+    }
+    jest.restoreAllMocks();
+  });
+
+  function makeRequest() {
+    return httpMocks.createRequest({
+      method: "POST",
+      body: {
+        name: "Test User",
+        email: "recaptcha@example.com",
+        password: "Pa$$word20",
+        recaptchaToken: "test-token",
+      },
+    });
+  }
+
+  it("reports missing server-side reCAPTCHA configuration", async () => {
+    delete process.env.RECAPTCHA_SECRET;
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = jest.spyOn(global, "fetch");
+    const res = MockResponseWithCookies();
+
+    await register(makeRequest(), res, jest.fn());
+
+    expect(res.statusCode).toBe(500);
+    expect(res._getJSONData()).toEqual({
+      message: "Registration verification is not configured.",
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("rejects a token Google does not verify", async () => {
+    process.env.RECAPTCHA_SECRET = "test-secret";
+    jest.spyOn(console, "warn").mockImplementation(() => {});
+    jest.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: false,
+        "error-codes": ["invalid-input-secret"],
+      }),
+    });
+    const res = MockResponseWithCookies();
+
+    await register(makeRequest(), res, jest.fn());
+
+    expect(res.statusCode).toBe(400);
+    expect(res._getJSONData()).toEqual({
+      message: "Bot verification failed. Please complete the reCAPTCHA.",
+    });
+  });
+
+  it("reports when Google's verification service cannot be reached", async () => {
+    process.env.RECAPTCHA_SECRET = "test-secret";
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    jest.spyOn(global, "fetch").mockRejectedValue(new Error("network unavailable"));
+    const res = MockResponseWithCookies();
+
+    await register(makeRequest(), res, jest.fn());
+
+    expect(res.statusCode).toBe(502);
+    expect(res._getJSONData()).toEqual({
+      message: "Unable to verify reCAPTCHA right now. Please try again.",
+    });
+  });
+});
+
 describe("Testing JWT middleware", () => {
   it("61. jwtMiddleware returns a 401 if the JWT cookie is not present in the req.", async () => {
     const req = httpMocks.createRequest({ method: "POST" });

@@ -98,23 +98,49 @@ async function register(req, res, next) {
   let isPerson = false;
   if (req.body.recaptchaToken) {
     const token = req.body.recaptchaToken;
+    delete req.body.recaptchaToken;
+
+    if (!process.env.RECAPTCHA_SECRET) {
+      console.error("RECAPTCHA_SECRET is not configured.");
+      return res
+        .status(500)
+        .json({ message: "Registration verification is not configured." });
+    }
+
     const params = new URLSearchParams();
     params.append("secret", process.env.RECAPTCHA_SECRET);
     params.append("response", token);
     params.append("remoteip", req.ip);
-    const response = await fetch(
-      "https://www.google.com/recaptcha/api/siteverify",
-      {
-        method: "POST",
-        body: params.toString(),
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+    try {
+      const response = await fetch(
+        "https://www.google.com/recaptcha/api/siteverify",
+        {
+          method: "POST",
+          body: params.toString(),
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
         },
-      },
-    );
-    const data = await response.json();
-    if (data.success) isPerson = true;
-    delete req.body.recaptchaToken;
+      );
+
+      if (!response.ok) {
+        throw new Error(`Google returned HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      isPerson = data.success === true;
+      if (!isPerson) {
+        const errorCodes = Array.isArray(data["error-codes"])
+          ? data["error-codes"].join(", ")
+          : "no error codes";
+        console.warn("reCAPTCHA verification rejected:", errorCodes);
+      }
+    } catch (err) {
+      console.error("reCAPTCHA verification request failed:", err.message);
+      return res
+        .status(502)
+        .json({ message: "Unable to verify reCAPTCHA right now. Please try again." });
+    }
   } else if (
     process.env.NODE_ENV === "test" &&
     process.env.RECAPTCHA_BYPASS &&
