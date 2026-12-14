@@ -213,6 +213,30 @@ describe("reCAPTCHA verification", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("registers a user when Google verifies the token", async () => {
+    process.env.RECAPTCHA_SECRET = "test-secret";
+    const fetchSpy = jest.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    });
+    const req = makeRequest();
+    const res = MockResponseWithCookies();
+    const next = jest.fn();
+
+    await register(req, res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(res.statusCode).toBe(201);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, options] = fetchSpy.mock.calls[0];
+    expect(url).toBe("https://www.google.com/recaptcha/api/siteverify");
+    expect(options.method).toBe("POST");
+    expect(options.headers["Content-Type"]).toBe("application/x-www-form-urlencoded");
+    const params = new URLSearchParams(options.body);
+    expect(params.get("secret")).toBe("test-secret");
+    expect(params.get("response")).toBe("test-token");
+  });
+
   it("rejects a token Google does not verify", async () => {
     process.env.RECAPTCHA_SECRET = "test-secret";
     jest.spyOn(console, "warn").mockImplementation(() => {});
